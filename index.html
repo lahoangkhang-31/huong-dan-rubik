@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Giải Rubik 3x3 Siêu Dễ Cho Bé</title>
+  <style>
+    :root {
+      --bg: #f0f7ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      text-align: center;
+      padding: 24px 16px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .progress-bar-wrap {
+      max-width: 960px;
+      margin: 16px auto 0;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: #fde047;
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 2px solid var(--border);
+    }
+
+    /* 3D Cube Simulator */
+    .simulator-panel {
+      position: sticky;
+      top: 16px;
+      text-align: center;
+    }
+
+    .sim-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .sim-status {
+      font-size: 0.92rem;
+      color: var(--muted);
+      min-height: 24px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .scene {
+      width: 220px;
+      height: 220px;
+      margin: 24px auto 34px;
+      perspective: 700px;
+      user-select: none;
+    }
+
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-26deg) rotateY(-38deg);
+      transition: transform 0.5s ease;
+    }
+
+    .cube.view-left {
+      transform: rotateX(-26deg) rotateY(38deg);
+    }
+
+    .face {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      left: 20px;
+      top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 5px;
+      padding: 6px;
+      background: #1e293b;
+      border-radius: 10px;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+    }
+
+    .face-U { transform: rotateX(90deg) translateZ(90px); }
+    .face-D { transform: rotateX(-90deg) translateZ(90px); }
+    .face-F { transform: translateZ(90px); }
+    .face-B { transform: rotateY(180deg) translateZ(90px); }
+    .face-R { transform: rotateY(90deg) translateZ(90px); }
+    .face-L { transform: rotateY(-90deg) translateZ(90px); }
+
+    .sticker {
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      transition: background-color 0.2s ease;
+    }
+
+    .c-W { background: #ffffff; }
+    .c-Y { background: #facc15; }
+    .c-G { background: #22c55e; }
+    .c-B { background: #2563eb; }
+    .c-R { background: #ef4444; }
+    .c-O { background: #f97316; }
+    .c-X { background: #cbd5e1; } /* Màu xám trung tính để bé dễ tập trung */
+
+    .view-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .btn-small:hover {
+      background: #e2e8f0;
+    }
+
+    .manual-moves {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .move-btn {
+      padding: 8px 4px;
+      border: none;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1.5px solid #bfdbfe;
+    }
+
+    .move-btn:hover {
+      background: #dbeafe;
+    }
+
+    .move-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Steps Navigation & Content */
+    .step-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-tab {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .step-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .step-tab.done {
+      border-color: var(--success);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+
+    .goal-box {
+      background: #f0fdf4;
+      border-left: 5px solid var(--success);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+    }
+
+    .instruction-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .instruction-list li {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      font-size: 1.02rem;
+    }
+
+    .algo-card {
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .algo-label {
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .algo-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .token {
+      background: white;
+      border: 2px solid #fbbf24;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #1e293b;
+      transition: all 0.2s;
+    }
+
+    .token.highlight {
+      background: #ef4444;
+      color: white;
+      border-color: #dc2626;
+      transform: scale(1.12);
+    }
+
+    .algo-meaning {
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #1e293b;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .btn-play:hover {
+      background: #fbbf24;
+    }
+
+    .btn-play:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d97706;
+    }
+
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-complete {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-complete.completed {
+      background: #dcfce7;
+      color: #15803d;
+      border: 2px solid #16a34a;
+    }
+
+    .btn-nav {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Notation Guide Accordion */
+    .notation-box {
+      max-width: 1080px;
+      margin: 0 auto 24px;
+      padding: 0 16px;
+    }
+
+    .notation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .not-item {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .not-item strong {
+      font-size: 1.2rem;
+      color: var(--primary);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 Giải Rubik 3x3 Siêu Dễ</h1>
+  <p>Từng bước trực quan dành cho bé — Bấm nút để xem khối Rubik tự xoay!</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text" id="progressText">Tiến độ: 0 / 7 bước hoàn thành ⭐</div>
+</header>
+
+<div class="notation-box" style="margin-top: 20px;">
+  <div class="card">
+    <strong style="font-size: 1.1rem; color: #0f172a;">📖 Bảng giải mã ký hiệu xoay (Rất dễ nhớ!):</strong>
+    <p style="font-size: 0.95rem; color: #475569; margin-top: 4px;">
+      Chữ cái đứng một mình là xoay <b>cùng chiều kim đồng hồ</b> (1/4 vòng). Có thêm dấu phẩy <b>( ' )</b> là xoay <b>ngược chiều kim đồng hồ</b>.
+    </p>
+    <div class="notation-grid">
+      <div class="not-item"><strong>R / R'</strong>Mặt Phải (Lên / Xuống)</div>
+      <div class="not-item"><strong>L / L'</strong>Mặt Trái (Xuống / Lên)</div>
+      <div class="not-item"><strong>U / U'</strong>Tầng Trên (Sang Trái / Phải)</div>
+      <div class="not-item"><strong>F / F'</strong>Mặt Trước (Phải / Trái)</div>
+      <div class="not-item"><strong>D / D'</strong>Tầng Dưới (Sang Phải / Trái)</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Cột trái: Mô phỏng Rubik 3D -->
+  <div class="card simulator-panel">
+    <div class="sim-title">Mô Hình Rubik Thực Hành</div>
+    <div class="sim-status" id="simStatus">Sẵn sàng! Hãy chọn bước bên cạnh</div>
+
+    <div class="scene">
+      <div class="cube" id="cube3d">
+        <div class="face face-U" id="face-U"></div>
+        <div class="face face-D" id="face-D"></div>
+        <div class="face face-F" id="face-F"></div>
+        <div class="face face-B" id="face-B"></div>
+        <div class="face face-R" id="face-R"></div>
+        <div class="face face-L" id="face-L"></div>
+      </div>
+    </div>
+
+    <div class="view-controls">
+      <button class="btn-small" onclick="toggleView()">🔄 Đổi góc nhìn Trái/Phải</button>
+      <button class="btn-small" onclick="resetStepDemo()">⏮ Đặt lại trạng thái bước</button>
+      <button class="btn-small" onclick="setSolvedCube()">✨ Rubik hoàn chỉnh</button>
+    </div>
+
+    <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600;">Tự bấm thử từng mặt:</div>
+    <div class="manual-moves">
+      <button class="move-btn" onclick="applyMove('R')">R</button>
+      <button class="move-btn" onclick="applyMove('R\'')">R'</button>
+      <button class="move-btn" onclick="applyMove('U')">U</button>
+      <button class="move-btn" onclick="applyMove('U\'')">U'</button>
+      <button class="move-btn" onclick="applyMove('F')">F</button>
+      <button class="move-btn" onclick="applyMove('L')">L</button>
+      <button class="move-btn" onclick="applyMove('L\'')">L'</button>
+      <button class="move-btn" onclick="applyMove('D')">D</button>
+      <button class="move-btn" onclick="applyMove('D\'')">D'</button>
+      <button class="move-btn" onclick="applyMove('F\'')">F'</button>
+    </div>
+  </div>
+
+  <!-- Cột phải: Nội dung từng bước -->
+  <div class="card">
+    <div class="step-tabs" id="stepTabs"></div>
+    <div id="stepContent"></div>
+  </div>
+</div>
+
+<script>
+  // Dữ liệu 7 bước giải Rubik chuẩn cho trẻ em
+  const STEPS = [
+    {
+      id: 1,
+      short: "Bước 1",
+      title: "🌼 Tạo Bông Hoa Cúc Vàng",
+      goal: "Giữ tâm màu Vàng ở trên cùng, đưa 4 viên cạnh màu Trắng lên xung quanh tâm Vàng (giống bông hoa cúc có nhụy vàng, 4 cánh trắng).",
+      tips: [
+        "1. Cầm khối Rubik sao cho <b>viên tâm màu Vàng nằm ở mặt trên cùng (U)</b>.",
+        "2. Tìm 4 viên cạnh có màu Trắng (nằm ở giữa các cạnh, không phải 4 góc) và xoay đưa chúng lên mặt trên cạnh viên tâm Vàng.",
+        "3. Bước này không cần công thức! Nếu chỗ trên đã có cánh trắng rồi, bé chỉ cần xoay tầng trên (U) cho trống chỗ rồi đưa cánh trắng mới lên."
+      ],
+      algorithms: [
+        {
+          name: "Ví dụ đưa 1 cánh trắng từ mặt trước lên trên:",
+          moves: ["F", "U", "R"],
+          meaning: "Nếu viên trắng bị kẹt ở mặt trước, xoay F để đưa sang bên phải rồi xoay R đưa lên mặt trên."
+        }
+      ],
+      demoState: {
+        U: ['X','W','X', 'W','Y','W', 'X','W','X'],
+        F: ['X','G','X', 'X','G','X', 'X','X','X'],
+        R: ['X','R','X', 'X','R','X', 'X','X','X'],
+        B: ['X','B','X', 'X','B','X', 'X','X','X'],
+        L: ['X','O','X', 'X','O','X', 'X','X','X'],
+        D: ['X','X','X', 'X','W','X', 'X','X','X']
+      }
+    },
+    {
+      id: 2,
+      short: "Bước 2",
+      title: "➕ Tạo Chữ Thập Trắng",
+      goal: "Đưa 4 cánh hoa trắng xuống đáy để tạo thành hình dấu cộng (+) màu Trắng và trùng màu với tâm các mặt bên.",
+      tips: [
+        "1. Nhìn vào 1 cánh trắng ở mặt trên, xem màu còn lại của viên đó là màu gì (ví dụ: Trắng - Xanh lá).",
+        "2. Xoay tầng trên (<b>U</b>) cho đến khi màu Xanh lá đó <b>thẳng hàng với viên tâm Xanh lá</b> ở giữa.",
+        "3. Xoay mặt đó 2 vòng (<b>F2</b>) để đưa cánh trắng xuống hẳn mặt đáy. Làm tương tự với 3 cánh còn lại!"
+      ],
+      algorithms: [
+        {
+          name: "Đưa 1 cánh trắng đã thẳng màu xuống đáy:",
+          moves: ["F", "F"],
+          meaning: "Xoay mặt trước 2 lần (180 độ) để cánh trắng lộn xuống mặt đáy."
+        }
+      ],
+      demoState: {
+        U: ['X','X','X', 'X','Y','X', 'X','X','X'],
+        F: ['X','X','X', 'X','G','X', 'X','G','X'],
+        R: ['X','X','X', 'X','R','X', 'X','R','X'],
+        B: ['X','X','X', 'X','B','X', 'X','B','X'],
+        L: ['X','X','X', 'X','O','X', 'X','O','X'],
+        D: ['X','W','X', 'W','W','W', 'X','W','X']
+      }
+    },
+    {
+      id: 3,
+      short: "Bước 3",
+      title: "⬜ Hoàn Thành Tầng 1 (Mặt Trắng)",
+      goal: "Giữ mặt Trắng ở dưới đáy, đưa nốt 4 viên góc Trắng vào đúng vị trí để xong toàn bộ tầng 1.",
+      tips: [
+        "1. Tìm một viên góc ở tầng trên có chứa màu Trắng (ví dụ: Trắng - Xanh lá - Đỏ).",
+        "2. Xoay tầng trên đưa viên góc đó nằm ngay phía trên góc giữa 2 tâm Xanh lá và Đỏ.",
+        "3. Lặp lại công thức <b>\"Lên - Qua - Xuống - Về\" (R U R' U')</b> từ 1 đến 5 lần cho đến khi viên góc chui xuống đúng chỗ."
+      ],
+      algorithms: [
+        {
+          name: "Công thức thần thánh (Tay Phải):",
+          moves: ["R", "U", "R'", "U'"],
+          meaning: "Phải Lên (R) → Trên Sang Trái (U) → Phải Xuống (R') → Trên Sang Phải (U')."
+        }
+      ],
+      demoState: {
+        U: ['X','X','X', 'X','Y','X', 'X','X','W'],
+        F: ['X','X','R', 'X','G','X', 'G','G','X'],
+        R: ['G','X','X', 'X','R','X', 'X','R','R'],
+        B: ['X','X','X', 'X','B','X', 'B','B','B'],
+        L: ['X','X','X', 'X','O','X', 'O','O','O'],
+        D: ['W','W','X', 'W','W','W', 'W','W','W']
+      }
+    },
+    {
+      id: 4,
+      short: "Bước 4",
+      title: "🏢 Hoàn Thành Tầng 2",
+      goal: "Đưa 4 viên cạnh không có màu Vàng ở tầng trên xuống đúng vị trí ở tầng giữa (tầng 2).",
+      tips: [
+        "1. Tìm ở tầng trên một viên cạnh <b>không có màu Vàng</b> (ví dụ: Xanh lá - Đỏ).",
+        "2. Xoay tầng trên để màu phía trước của viên đó khớp thẳng đứng với tâm cùng màu tạo thành chữ <b>T ngược</b>.",
+        "3. Nếu viên đó cần đi sang <b>bên Phải</b>: dùng công thức sang phải. Nếu cần đi sang <b>bên Trái</b>: dùng công thức sang trái."
+      ],
+      algorithms: [
+        {
+          name: "Đưa viên cạnh xuống bên PHẢI:",
+          moves: ["U", "R", "U'", "R'", "U'", "F'", "U", "F"],
+          meaning: "Đẩy viên cạnh tránh sang trái, dùng tay phải đón lên, rồi xoay mặt trước ghép lại."
+        },
+        {
+          name: "Đưa viên cạnh xuống bên TRÁI:",
+          moves: ["U'", "L'", "U", "L", "U", "F", "U'", "F'"],
+          meaning: "Đẩy viên cạnh tránh sang phải, dùng tay trái đón lên, rồi xoay mặt trước ghép lại."
+        }
+      ],
+      demoState: {
+        U: ['X','R','X', 'X','Y','X', 'X','G','X'],
+        F: ['X','G','X', 'G','G','X', 'G','G','G'],
+        R: ['X','X','X', 'X','R','R', 'R','R','R'],
+        B: ['X','X','X', 'B','B','B', 'B','B','B'],
+        L: ['X','X','X', 'O','O','O', 'O','O','O'],
+        D: ['W','W','W', 'W','W','W', 'W','W','W']
+      }
+    },
+    {
+      id: 5,
+      short: "Bước 5",
+      title: "✝️ Tạo Chữ Thập Vàng Tầng Trên",
+      goal: "Tạo hình dấu cộng (+) màu Vàng ở mặt trên cùng (chưa cần quan tâm 4 góc vàng).",
+      tips: [
+        "1. Quan sát mặt Vàng trên cùng sẽ thấy 1 trong 3 hình: <b>Dấu chấm</b>, <b>Chữ L ngược (góc 9 giờ)</b>, hoặc <b>Đường thẳng nằm ngang</b>.",
+        "2. Đặt chữ L ngược ở góc trên bên trái (9 giờ) hoặc đường thẳng nằm ngang trước mặt.",
+        "3. Thực hiện công thức bên dưới từ 1 đến 3 lần là sẽ ra Chữ Thập Vàng!"
+      ],
+      algorithms: [
+        {
+          name: "Công thức tạo Chữ Thập Vàng:",
+          moves: ["F", "R", "U", "R'", "U'", "F'"],
+          meaning: "Xoay mặt trước (F) → làm 1 lần \"Lên-Qua-Xuống-Về\" → trả mặt trước lại (F')."
+        }
+      ],
+      demoState: {
+        U: ['X','Y','X', 'Y','Y','X', 'X','X','X'],
+        F: ['X','X','X', 'G','G','G', 'G','G','G'],
+        R: ['X','X','X', 'R','R','R', 'R','R','R'],
+        B: ['X','X','X', 'B','B','B', 'B','B','B'],
+        L: ['X','X','X', 'O','O','O', 'O','O','O'],
+        D: ['W','W','W', 'W','W','W', 'W','W','W']
+      }
+    },
+    {
+      id: 6,
+      short: "Bước 6",
+      title: "📍 Đưa 4 Góc Vàng Về Đúng Chỗ",
+      goal: "Sắp xếp 4 viên góc tầng trên đứng đúng giữa 3 tâm màu của nó (chưa cần mặt vàng ngửa lên trên).",
+      tips: [
+        "1. Xoay tầng trên (U) kiểm tra xem có góc nào đã đứng đúng nhà (3 màu của góc trùng với 3 màu tâm xung quanh) chưa.",
+        "2. Đặt <b>1 góc đúng ở vị trí Góc Phải - Trước</b> (góc gần tay phải nhất) rồi làm công thức bên dưới.",
+        "3. Nếu chưa có góc nào đúng, cứ làm công thức 1 lần sẽ xuất hiện góc đúng."
+      ],
+      algorithms: [
+        {
+          name: "Công thức hoán đổi 3 góc:",
+          moves: ["U", "R", "U'", "L'", "U", "R'", "U'", "L"],
+          meaning: "Qua trái → Phải lên → Qua phải → Trái lên → Qua trái → Phải xuống → Qua phải → Trái xuống."
+        }
+      ],
+      demoState: {
+        U: ['X','Y','X', 'Y','Y','Y', 'X','Y','Y'],
+        F: ['X','G','G', 'G','G','G', 'G','G','G'],
+        R: ['R','R','X', 'R','R','R', 'R','R','R'],
+        B: ['X','B','X', 'B','B','B', 'B','B','B'],
+        L: ['X','O','X', 'O','O','O', 'O','O','O'],
+        D: ['W','W','W', 'W','W','W', 'W','W','W']
+      }
+    },
+    {
+      id: 7,
+      short: "Bước 7",
+      title: "🏆 Lật Góc Vàng & Hoàn Thành!",
+      goal: "Lật ngửa tất cả các viên góc màu Vàng lên mặt trên để hoàn thành 100% khối Rubik!",
+      tips: [
+        "1. <b>CỰC KỲ QUAN TRỌNG:</b> Lật ngược khối Rubik cho <b>mặt Trắng lên trên, mặt Vàng xuống đáy</b>.",
+        "2. Đưa một góc chưa đúng màu vàng vào vị trí <b>Góc Phải - Trước ở tầng đáy</b>.",
+        "3. Lặp lại công thức <b>R U R' U'</b> (2 hoặc 4 lần) cho đến khi màu Vàng của góc đó úp xuống đáy.",
+        "4. <b>Chỉ xoay tầng đáy (D)</b> để đưa góc chưa xong tiếp theo vào đúng vị trí đó và làm lại R U R' U'!"
+      ],
+      algorithms: [
+        {
+          name: "Công thức lật góc (Lặp lại 2 hoặc 4 lần):",
+          moves: ["R", "U", "R'", "U'"],
+          meaning: "Phải Lên (R) → Trên Trái (U) → Phải Xuống (R') → Trên Phải (U'). Nhớ làm đủ 4 nhịp!"
+        }
+      ],
+      demoState: {
+        U: ['W','W','W', 'W','W','W', 'W','W','W'],
+        F: ['G','G','G', 'G','G','G', 'G','G','Y'],
+        R: ['R','R','R', 'R','R','R', 'R','R','R'],
+        B: ['B','B','B', 'B','B','B', 'B','B','B'],
+        L: ['O','O','O', 'O','O','O', 'O','O','O'],
+        D: ['Y','Y','Y', 'Y','Y','Y', 'Y','Y','X']
+      }
+    }
+  ];
+
+  let currentStepIdx = 0;
+  let completedSteps = JSON.parse(localStorage.getItem('rubik_kids_done') || '[]');
+  let cubeState = {};
+  let isAnimating = false;
+
+  function cloneState(st) {
+    const copy = {};
+    for (const k in st) copy[k] = [...st[k]];
+    return copy;
+  }
+
+  function setSolvedCube() {
+    if (isAnimating) return;
+    cubeState = {
+      U: Array(9).fill('Y'),
+      D: Array(9).fill('W'),
+      F: Array(9).fill('G'),
+      B: Array(9).fill('B'),
+      R: Array(9).fill('R'),
+      L: Array(9).fill('O')
+    };
+    renderCube();
+    document.getElementById('simStatus').textContent = "✨ Khối Rubik đã hoàn chỉnh 6 mặt!";
+  }
+
+  function resetStepDemo() {
+    if (isAnimating) return;
+    cubeState = cloneState(STEPS[currentStepIdx].demoState);
+    renderCube();
+    document.getElementById('simStatus').textContent = `Đang xem mẫu: ${STEPS[currentStepIdx].short}`;
+  }
+
+  function toggleView() {
+    document.getElementById('cube3d').classList.toggle('view-left');
+  }
+
+  function renderCube() {
+    for (const face of ['U', 'D', 'F', 'B', 'R', 'L']) {
+      const el = document.getElementById(`face-${face}`);
+      el.innerHTML = '';
+      cubeState[face].forEach(color => {
+        const div = document.createElement('div');
+        div.className = `sticker c-${color}`;
+        el.appendChild(div);
+      });
+    }
+  }
+
+  // Xoay 1 mặt theo chiều kim đồng hồ
+  function rotateFaceCW(f) {
+    const old = [...cubeState[f]];
+    cubeState[f] = [
+      old[6], old[3], old[0],
+      old[7], old[4], old[1],
+      old[8], old[5], old[2]
+    ];
+  }
+
+  function applyBaseMoveCW(m) {
+    const s = cubeState;
+    let temp;
+    if (m === 'U') {
+      rotateFaceCW('U');
+      temp = [s.F[0], s.F[1], s.F[2]];
+      [s.F[0], s.F[1], s.F[2]] = [s.R[0], s.R[1], s.R[2]];
+      [s.R[0], s.R[1], s.R[2]] = [s.B[0], s.B[1], s.B[2]];
+      [s.B[0], s.B[1], s.B[2]] = [s.L[0], s.L[1], s.L[2]];
+      [s.L[0], s.L[1], s.L[2]] = temp;
+    } else if (m === 'D') {
+      rotateFaceCW('D');
+      temp = [s.F[6], s.F[7], s.F[8]];
+      [s.F[6], s.F[7], s.F[8]] = [s.L[6], s.L[7], s.L[8]];
+      [s.L[6], s.L[7], s.L[8]] = [s.B[6], s.B[7], s.B[8]];
+      [s.B[6], s.B[7], s.B[8]] = [s.R[6], s.R[7], s.R[8]];
+      [s.R[6], s.R[7], s.R[8]] = temp;
+    } else if (m === 'R') {
+      rotateFaceCW('R');
+      temp = [s.U[2], s.U[5], s.U[8]];
+      [s.U[2], s.U[5], s.U[8]] = [s.F[2], s.F[5], s.F[8]];
+      [s.F[2], s.F[5], s.F[8]] = [s.D[2], s.D[5], s.D[8]];
+      [s.D[2], s.D[5], s.D[8]] = [s.B[6], s.B[3], s.B[0]];
+      [s.B[6], s.B[3], s.B[0]] = temp;
+    } else if (m === 'L') {
+      rotateFaceCW('L');
+      temp = [s.F[0], s.F[3], s.F[6]];
+      [s.F[0], s.F[3], s.F[6]] = [s.U[0], s.U[3], s.U[6]];
+      [s.U[0], s.U[3], s.U[6]] = [s.B[8], s.B[5], s.B[2]];
+      [s.B[8], s.B[5], s.B[2]] = [s.D[0], s.D[3], s.D[6]];
+      [s.D[0], s.D[3], s.D[6]] = temp;
+    } else if (m === 'F') {
+      rotateFaceCW('F');
+      temp = [s.U[6], s.U[7], s.U[8]];
+      [s.U[6], s.U[7], s.U[8]] = [s.L[8], s.L[5], s.L[2]];
+      [s.L[8], s.L[5], s.L[2]] = [s.D[2], s.D[1], s.D[0]];
+      [s.D[2], s.D[1], s.D[0]] = [s.R[0], s.R[3], s.R[6]];
+      [s.R[0], s.R[3], s.R[6]] = temp;
+    } else if (m === 'B') {
+      rotateFaceCW('B');
+      temp = [s.U[2], s.U[1], s.U[0]];
+      [s.U[2], s.U[1], s.U[0]] = [s.R[8], s.R[5], s.R[2]];
+      [s.R[8], s.R[5], s.R[2]] = [s.D[6], s.D[7], s.D[8]];
+      [s.D[6], s.D[7], s.D[8]] = [s.L[0], s.L[3], s.L[6]];
+      [s.L[0], s.L[3], s.L[6]] = temp;
+    }
+  }
+
+  function applyMove(moveStr, silent = false) {
+    const base = moveStr[0];
+    const mod = moveStr.slice(1);
+    let times = 1;
+    if (mod === "'") times = 3;
+    else if (mod === "2") times = 2;
+
+    for (let i = 0; i < times; i++) {
+      applyBaseMoveCW(base);
+    }
+    renderCube();
+    if (!silent) {
+      document.getElementById('simStatus').textContent = `Vừa xoay nhịp: ${moveStr}`;
+    }
+  }
+
+  async function playAlgorithm(algoIdx) {
+    if (isAnimating) return;
+    isAnimating = true;
+    const algo = STEPS[currentStepIdx].algorithms[algoIdx];
+    const tokens = document.querySelectorAll(`.algo-${algoIdx}-token`);
+
+    for (let i = 0; i < algo.moves.length; i++) {
+      tokens.forEach(t => t.classList.remove('highlight'));
+      if (tokens[i]) tokens[i].classList.add('highlight');
+
+      const mv = algo.moves[i];
+      document.getElementById('simStatus').textContent = `Đang chạy nhịp ${i + 1}/${algo.moves.length}: ${mv}`;
+      applyMove(mv, true);
+
+      await new Promise(r => setTimeout(r, 850));
+    }
+
+    tokens.forEach(t => t.classList.remove('highlight'));
+    document.getElementById('simStatus').textContent = "✅ Xong 1 lượt công thức! Bấm để chạy lại.";
+    isAnimating = false;
+  }
+
+  function toggleComplete(stepId) {
+    if (completedSteps.includes(stepId)) {
+      completedSteps = completedSteps.filter(id => id !== stepId);
+    } else {
+      completedSteps.push(stepId);
+    }
+    localStorage.setItem('rubik_kids_done', JSON.stringify(completedSteps));
+    updateProgress();
+    renderStep();
+  }
+
+  function updateProgress() {
+    const pct = Math.round((completedSteps.length / STEPS.length) * 100);
+    document.getElementById('progressFill').style.width = `${pct}%`;
+    document.getElementById('progressText').textContent =
+      completedSteps.length === STEPS.length
+        ? "🎉 Xuất sắc! Bé đã chinh phục toàn bộ 7 bước giải Rubik 3x3! 🏆"
+        : `Tiến độ: ${completedSteps.length} / ${STEPS.length} bước hoàn thành ⭐`;
+  }
+
+  function renderTabs() {
+    const tabsEl = document.getElementById('stepTabs');
+    tabsEl.innerHTML = '';
+    STEPS.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      const isDone = completedSteps.includes(st.id);
+      btn.className = `step-tab ${idx === currentStepIdx ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      btn.innerHTML = `${isDone ? '✅' : '🔹'} ${st.short}`;
+      btn.onclick = () => {
+        if (isAnimating) return;
+        currentStepIdx = idx;
+        renderStep();
+      };
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderStep() {
+    renderTabs();
+    const step = STEPS[currentStepIdx];
+    const isDone = completedSteps.includes(step.id);
+
+    cubeState = cloneState(step.demoState);
+    renderCube();
+    document.getElementById('simStatus').textContent = `Mô hình mẫu của ${step.short}`;
+
+    let algoHtml = '';
+    step.algorithms.forEach((al, idx) => {
+      const tokenBadges = al.moves
+        .map(m => `<span class="token algo-${idx}-token">${m}</span>`)
+        .join('');
+      algoHtml += `
+        <div class="algo-card">
+          <div class="algo-label">⚡ ${al.name}</div>
+          <div class="algo-tokens">${tokenBadges}</div>
+          <div class="algo-meaning">💡 <b>Cách nhớ:</b> ${al.meaning}</div>
+          <button class="btn-play" onclick="playAlgorithm(${idx})">▶️ Chạy thử chậm từng nhịp</button>
+        </div>
+      `;
+    });
+
+    const tipsHtml = step.tips.map(t => `<li>${t}</li>`).join('');
+
+    document.getElementById('stepContent').innerHTML = `
+      <div class="step-header">
+        <div>
+          <span class="step-badge">${step.short} / 7</span>
+          <h2 class="step-title">${step.title}</h2>
+        </div>
+      </div>
+
+      <div class="goal-box">
+        🎯 <b>Mục tiêu:</b> ${step.goal}
+      </div>
+
+      <ul class="instruction-list">
+        ${tipsHtml}
+      </ul>
+
+      ${algoHtml}
+
+      <div class="step-footer">
+        <button class="btn-complete ${isDone ? 'completed' : ''}" onclick="toggleComplete(${step.id})">
+          ${isDone ? '✅ Bé đã làm được bước này!' : '⭐ Đánh dấu đã thuộc bước này'}
+        </button>
+
+        <div style="display: flex; gap: 8px;">
+          ${currentStepIdx > 0 ? `<button class="btn-nav" onclick="changeStep(-1)">⬅️ Bước trước</button>` : ''}
+          ${currentStepIdx < STEPS.length - 1 ? `<button class="btn-nav" onclick="changeStep(1)">Bước tiếp theo ➡️</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function changeStep(delta) {
+    if (isAnimating) return;
+    currentStepIdx = Math.max(0, Math.min(STEPS.length - 1, currentStepIdx + delta));
+    renderStep();
+  }
+
+  // Khởi tạo ban đầu
+  updateProgress();
+  renderStep();
+</script>
+
+</body>
+</html>
